@@ -1,0 +1,654 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover" />
+  <title>For You</title>
+  <style>
+    :root {
+      --bg-butter: #fef08a;
+      --bg-butter-deep: #fde047;
+      --yellow-main: #facc15;
+      --yellow-warm: #f59e0b;
+      --cream: #fffdf5;
+      --tape: rgba(243, 224, 158, 0.85);
+      --ink: #292018;
+      --ink-soft: #6b5b47;
+    }
+
+    * {
+      box-sizing: border-box;
+      margin: 0;
+      padding: 0;
+      font-family: "Trebuchet MS", -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
+      -webkit-tap-highlight-color: transparent;
+    }
+
+    body {
+      min-height: 100dvh;
+      background: radial-gradient(circle at top, #fff7b2 0%, var(--bg-butter) 60%, #fde68a 100%);
+      color: var(--ink);
+      display: flex;
+      justify-content: center;
+      padding: 28px 16px 90px;
+      position: relative;
+      overflow-x: hidden;
+    }
+
+    /* Floating Golden Hearts Background */
+    .hearts-bg {
+      position: fixed;
+      inset: 0;
+      pointer-events: none;
+      overflow: hidden;
+      z-index: 0;
+    }
+
+    .floating-heart {
+      position: absolute;
+      color: #eab308;
+      opacity: 0.32;
+      animation: floatUp linear infinite;
+      user-select: none;
+    }
+
+    @keyframes floatUp {
+      0% {
+        transform: translateY(105vh) rotate(0deg);
+        opacity: 0;
+      }
+      15% {
+        opacity: 0.35;
+      }
+      85% {
+        opacity: 0.35;
+      }
+      100% {
+        transform: translateY(-10vh) rotate(25deg);
+        opacity: 0;
+      }
+    }
+
+    /* Welcome Tap Overlay (unlocks song autoplay on mobile) */
+    .welcome-overlay {
+      position: fixed;
+      inset: 0;
+      background: rgba(254, 240, 138, 0.96);
+      backdrop-filter: blur(8px);
+      z-index: 999;
+      display: flex;
+      flex-direction: column;
+      justify-content: center;
+      align-items: center;
+      text-align: center;
+      padding: 24px;
+      transition: opacity 0.5s ease, visibility 0.5s ease;
+    }
+
+    .welcome-overlay.hidden {
+      opacity: 0;
+      visibility: hidden;
+      pointer-events: none;
+    }
+
+    .welcome-card {
+      background: var(--cream);
+      border: 2.5px solid var(--ink);
+      border-radius: 22px;
+      padding: 32px 24px;
+      max-width: 340px;
+      width: 100%;
+      box-shadow: 6px 6px 0 rgba(41, 32, 24, 0.14);
+      position: relative;
+    }
+
+    .welcome-title {
+      font-size: 1.65rem;
+      font-weight: 800;
+      margin-bottom: 10px;
+    }
+
+    .welcome-sub {
+      font-size: 0.98rem;
+      color: var(--ink-soft);
+      line-height: 1.5;
+      margin-bottom: 24px;
+    }
+
+    .open-btn {
+      background: var(--yellow-main);
+      color: var(--ink);
+      border: 2px solid var(--ink);
+      padding: 13px 34px;
+      border-radius: 999px;
+      font-size: 1.05rem;
+      font-weight: 800;
+      cursor: pointer;
+      box-shadow: 0 4px 0 var(--ink);
+      transition: transform 0.1s, box-shadow 0.1s;
+    }
+
+    .open-btn:active {
+      transform: translateY(3px);
+      box-shadow: 0 1px 0 var(--ink);
+    }
+
+    /* Main Scrapbook Column */
+    .scrapbook {
+      width: 100%;
+      max-width: 440px;
+      display: flex;
+      flex-direction: column;
+      gap: 28px;
+      position: relative;
+      z-index: 1;
+    }
+
+    /* Washi Tape Decoration */
+    .tape {
+      position: absolute;
+      width: 88px;
+      height: 24px;
+      background: var(--tape);
+      border: 1px solid rgba(41, 32, 24, 0.18);
+      box-shadow: 0 2px 4px rgba(0, 0, 0, 0.06);
+      z-index: 3;
+      pointer-events: none;
+    }
+
+    .tape-top {
+      top: -12px;
+      left: 50%;
+      transform: translateX(-50%) rotate(-2deg);
+    }
+
+    .tape-tr {
+      top: -8px;
+      right: -14px;
+      width: 68px;
+      transform: rotate(32deg);
+    }
+
+    .tape-bl {
+      bottom: -8px;
+      left: -14px;
+      width: 68px;
+      transform: rotate(28deg);
+    }
+
+    .tape-br {
+      bottom: -8px;
+      right: -14px;
+      width: 68px;
+      transform: rotate(-30deg);
+    }
+
+    /* 1. POLAROID PHOTO BOOTH */
+    .polaroid-card {
+      background: var(--cream);
+      border: 2.5px solid var(--ink);
+      border-radius: 6px;
+      padding: 16px 16px 20px;
+      box-shadow: 6px 8px 0 rgba(41, 32, 24, 0.12);
+      position: relative;
+      text-align: center;
+    }
+
+    .photo-frame {
+      width: 100%;
+      aspect-ratio: 4 / 4;
+      background: #fef9c3;
+      border: 2px solid var(--ink);
+      overflow: hidden;
+      position: relative;
+      border-radius: 3px;
+    }
+
+    .photo-frame img {
+      width: 100%;
+      height: 100%;
+      object-fit: cover;
+      display: block;
+      transition: opacity 0.35s ease;
+    }
+
+    .photo-counter-tag {
+      position: absolute;
+      bottom: 8px;
+      right: 8px;
+      background: rgba(255, 253, 245, 0.92);
+      color: var(--ink);
+      border: 1.5px solid var(--ink);
+      border-radius: 999px;
+      padding: 3px 10px;
+      font-size: 0.78rem;
+      font-weight: 700;
+    }
+
+    .polaroid-title {
+      font-size: 1.35rem;
+      font-weight: 800;
+      margin: 14px 0 12px;
+      letter-spacing: -0.2px;
+    }
+
+    .booth-controls {
+      display: flex;
+      justify-content: center;
+      align-items: center;
+      gap: 10px;
+    }
+
+    .booth-btn {
+      background: #fef3c7;
+      color: var(--ink);
+      border: 2px solid var(--ink);
+      padding: 8px 18px;
+      border-radius: 999px;
+      font-size: 0.9rem;
+      font-weight: 700;
+      cursor: pointer;
+      box-shadow: 0 3px 0 var(--ink);
+      transition: transform 0.1s, box-shadow 0.1s, background 0.15s;
+    }
+
+    .booth-btn.primary {
+      background: var(--yellow-main);
+    }
+
+    .booth-btn:active {
+      transform: translateY(2px);
+      box-shadow: 0 1px 0 var(--ink);
+    }
+
+    /* 2. VIDEO BOOTH (YouTube Responsive Embed) */
+    .video-booth {
+      background: var(--yellow-main);
+      border: 2.5px solid var(--ink);
+      border-radius: 20px;
+      padding: 14px 14px 16px;
+      box-shadow: 6px 8px 0 rgba(41, 32, 24, 0.12);
+      text-align: center;
+      position: relative;
+    }
+
+    .video-booth-title {
+      font-size: 1.25rem;
+      font-weight: 800;
+      margin-bottom: 10px;
+    }
+
+    .video-screen {
+      width: 100%;
+      aspect-ratio: 16 / 9;
+      border-radius: 14px;
+      overflow: hidden;
+      border: 2px solid var(--ink);
+      background: #000;
+      position: relative;
+    }
+
+    .video-screen iframe,
+    .video-screen #ytPlayer {
+      position: absolute;
+      inset: 0;
+      width: 100%;
+      height: 100%;
+      border: 0;
+    }
+
+    .video-note {
+      margin-top: 10px;
+      font-size: 0.9rem;
+      font-weight: 600;
+      color: var(--ink);
+    }
+
+    /* 3. LOVE QUESTION CARD */
+    .question-card {
+      background: var(--cream);
+      border: 2.5px solid var(--ink);
+      border-radius: 18px;
+      padding: 24px 18px;
+      box-shadow: 6px 8px 0 rgba(41, 32, 24, 0.12);
+      text-align: center;
+      position: relative;
+    }
+
+    .question-sub {
+      font-size: 0.95rem;
+      color: var(--ink-soft);
+      margin-bottom: 6px;
+      font-weight: 600;
+    }
+
+    .question-title {
+      font-size: 1.35rem;
+      font-weight: 800;
+      line-height: 1.35;
+      margin-bottom: 18px;
+      color: var(--ink);
+    }
+
+    .btn-row {
+      display: flex;
+      justify-content: center;
+      align-items: center;
+      gap: 12px;
+      flex-wrap: wrap;
+    }
+
+    .choice-btn {
+      padding: 12px 26px;
+      border-radius: 999px;
+      font-size: 1rem;
+      font-weight: 800;
+      cursor: pointer;
+      border: 2px solid var(--ink);
+      min-width: 118px;
+      box-shadow: 0 4px 0 var(--ink);
+      transition: transform 0.1s, box-shadow 0.1s;
+    }
+
+    .choice-btn:active {
+      transform: translateY(3px);
+      box-shadow: 0 1px 0 var(--ink);
+    }
+
+    .yes-btn {
+      background: var(--yellow-main);
+      color: var(--ink);
+    }
+
+    .no-btn {
+      background: #fde68a;
+      color: var(--ink-soft);
+    }
+
+    .answer-status {
+      margin-top: 16px;
+      font-size: 0.96rem;
+      font-weight: 700;
+      color: #b45309;
+      min-height: 22px;
+      line-height: 1.4;
+    }
+
+    /* Floating Music Pill */
+    .music-pill {
+      position: fixed;
+      bottom: max(16px, env(safe-area-inset-bottom));
+      right: 16px;
+      background: var(--cream);
+      color: var(--ink);
+      border: 2px solid var(--ink);
+      padding: 9px 16px;
+      border-radius: 999px;
+      font-size: 0.85rem;
+      font-weight: 800;
+      cursor: pointer;
+      box-shadow: 0 4px 0 var(--ink);
+      z-index: 100;
+    }
+
+    .music-pill:active {
+      transform: translateY(2px);
+      box-shadow: 0 2px 0 var(--ink);
+    }
+  </style>
+</head>
+<body>
+
+  <!-- Floating Hearts -->
+  <div id="heartsBg" class="hearts-bg"></div>
+
+  <!-- Tap-to-Open Welcome Screen -->
+  <div id="welcomeOverlay" class="welcome-overlay">
+    <div class="welcome-card">
+      <div class="tape tape-top"></div>
+      <div class="welcome-title">For You 💛</div>
+      <p class="welcome-sub">
+        Turn your sound on and take a little moment to look through our memories.
+      </p>
+      <button id="openBtn" class="open-btn">Open Scrapbook</button>
+    </div>
+  </div>
+
+  <!-- Background Song (Shudhu Tomake) -->
+  <audio id="bgMusic" src="song.mp3" loop preload="auto"></audio>
+
+  <main class="scrapbook">
+
+    <!-- 1. POLAROID PHOTO BOOTH -->
+    <section class="polaroid-card">
+      <div class="tape tape-top"></div>
+      <div class="tape tape-tr"></div>
+      <div class="tape tape-bl"></div>
+
+      <div class="photo-frame">
+        <img id="boothPhoto" src="pic1.jpeg" alt="Our Memory" />
+        <span id="photoCounter" class="photo-counter-tag">1 / 47</span>
+      </div>
+
+      <h1 class="polaroid-title">Our Photo Booth</h1>
+
+      <div class="booth-controls">
+        <button id="prevBtn" class="booth-btn">Prev</button>
+        <button id="pauseBtn" class="booth-btn primary">Pause</button>
+        <button id="nextBtn" class="booth-btn">Next</button>
+      </div>
+    </section>
+
+    <!-- 2. VIDEO BOOTH (YouTube) -->
+    <section class="video-booth">
+      <h2 class="video-booth-title">Video Booth</h2>
+      <div class="video-screen">
+        <div id="ytPlayer"></div>
+      </div>
+      <p class="video-note">Please watch this till the end 💛</p>
+    </section>
+
+    <!-- 3. LOVE QUESTION CARD -->
+    <section class="question-card">
+      <div class="tape tape-top"></div>
+      <div class="tape tape-br"></div>
+
+      <p class="question-sub">One honest question...</p>
+      <h2 class="question-title">Please unblock me, please stay with me.</h2>
+
+      <div class="btn-row">
+        <button id="yesBtn" class="choice-btn yes-btn">Yes 💛</button>
+        <button id="noBtn" class="choice-btn no-btn">No</button>
+      </div>
+
+      <div id="answerStatus" class="answer-status"></div>
+    </section>
+
+  </main>
+
+  <!-- Music Toggle Button -->
+  <button id="musicBtn" class="music-pill">🎵 Music: Off</button>
+
+  <!-- YouTube IFrame API -->
+  <script src="https://www.youtube.com/iframe_api"></script>
+
+  <script>
+    // ==========================================
+    // 1. FLOATING GOLDEN HEARTS
+    // ==========================================
+    const heartsBg = document.getElementById("heartsBg");
+    const heartSymbols = ["💛", "♥", "✦"];
+    for (let i = 0; i < 18; i++) {
+      const el = document.createElement("span");
+      el.className = "floating-heart";
+      el.textContent = heartSymbols[i % heartSymbols.length];
+      el.style.left = `${Math.random() * 100}%`;
+      el.style.fontSize = `${14 + Math.random() * 16}px`;
+      el.style.animationDuration = `${9 + Math.random() * 10}s`;
+      el.style.animationDelay = `${-Math.random() * 12}s`;
+      heartsBg.appendChild(el);
+    }
+
+    // ==========================================
+    // 2. PHOTO BOOTH (47 photos: pic1.jpeg - pic47.jpeg)
+    // ==========================================
+    const TOTAL_PHOTOS = 47;
+    const SLIDE_INTERVAL_MS = 3500;
+    const FORMSPREE_URL = ""; // Optional: paste your Formspree URL to receive her answer
+
+    const photos = Array.from(
+      { length: TOTAL_PHOTOS },
+      (_, i) => `pic${i + 1}.jpeg`
+    );
+
+    const boothPhoto = document.getElementById("boothPhoto");
+    const photoCounter = document.getElementById("photoCounter");
+    const pauseBtn = document.getElementById("pauseBtn");
+
+    let currentIndex = 0;
+    let isPlaying = true;
+    let slideTimer = null;
+
+    function preloadNext(index) {
+      const nextImg = new Image();
+      nextImg.src = photos[(index + 1) % photos.length];
+    }
+
+    function showPhoto(index) {
+      currentIndex = (index + photos.length) % photos.length;
+      boothPhoto.style.opacity = "0.25";
+      setTimeout(() => {
+        boothPhoto.src = photos[currentIndex];
+        photoCounter.textContent = `${currentIndex + 1} / ${photos.length}`;
+        boothPhoto.style.opacity = "1";
+        preloadNext(currentIndex);
+      }, 160);
+    }
+
+    function startSlideshow() {
+      clearInterval(slideTimer);
+      slideTimer = setInterval(() => showPhoto(currentIndex + 1), SLIDE_INTERVAL_MS);
+    }
+
+    preloadNext(0);
+    startSlideshow();
+
+    document.getElementById("nextBtn").addEventListener("click", () => {
+      showPhoto(currentIndex + 1);
+      if (isPlaying) startSlideshow();
+    });
+
+    document.getElementById("prevBtn").addEventListener("click", () => {
+      showPhoto(currentIndex - 1);
+      if (isPlaying) startSlideshow();
+    });
+
+    pauseBtn.addEventListener("click", () => {
+      isPlaying = !isPlaying;
+      if (isPlaying) {
+        pauseBtn.textContent = "Pause";
+        startSlideshow();
+      } else {
+        pauseBtn.textContent = "Play";
+        clearInterval(slideTimer);
+      }
+    });
+
+    // ==========================================
+    // 3. MUSIC & YOUTUBE AUTO-PAUSE
+    // ==========================================
+    const welcomeOverlay = document.getElementById("welcomeOverlay");
+    const openBtn = document.getElementById("openBtn");
+    const bgMusic = document.getElementById("bgMusic");
+    const musicBtn = document.getElementById("musicBtn");
+
+    let userWantsMusic = true;
+    let ytPlayer = null;
+
+    function updateMusicButton() {
+      musicBtn.textContent = bgMusic.paused ? "🎵 Music: Off" : "🎵 Music: On";
+    }
+
+    openBtn.addEventListener("click", () => {
+      welcomeOverlay.classList.add("hidden");
+      bgMusic.play().then(updateMusicButton).catch(updateMusicButton);
+    });
+
+    musicBtn.addEventListener("click", () => {
+      if (bgMusic.paused) {
+        userWantsMusic = true;
+        bgMusic.play().then(updateMusicButton).catch(updateMusicButton);
+      } else {
+        userWantsMusic = false;
+        bgMusic.pause();
+        updateMusicButton();
+      }
+    });
+
+    // Load YouTube Video (AleJuzHC5rU) and sync with background music
+    window.onYouTubeIframeAPIReady = function () {
+      ytPlayer = new YT.Player("ytPlayer", {
+        videoId: "AleJuzHC5rU",
+        playerVars: {
+          playsinline: 1,
+          rel: 0,
+          modestbranding: 1
+        },
+        events: {
+          onStateChange: function (event) {
+            // Pause song when YouTube video plays
+            if (event.data === YT.PlayerState.PLAYING) {
+              if (!bgMusic.paused) {
+                bgMusic.pause();
+                updateMusicButton();
+              }
+            }
+            // Resume song when YouTube video pauses or ends
+            if (
+              event.data === YT.PlayerState.PAUSED ||
+              event.data === YT.PlayerState.ENDED
+            ) {
+              if (userWantsMusic && welcomeOverlay.classList.contains("hidden")) {
+                bgMusic.play().then(updateMusicButton).catch(() => {});
+              }
+            }
+          }
+        }
+      });
+    };
+
+    // ==========================================
+    // 4. YES / NO LOOPING LOGIC
+    // ==========================================
+    const yesBtn = document.getElementById("yesBtn");
+    const noBtn = document.getElementById("noBtn");
+    const answerStatus = document.getElementById("answerStatus");
+    let noCount = 0;
+
+    function notify(choice) {
+      if (!FORMSPREE_URL) return;
+      fetch(FORMSPREE_URL, {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({ response: choice, noClicks: noCount }),
+      }).catch(() => {});
+    }
+
+    noBtn.addEventListener("click", () => {
+      noCount++;
+      const pleases = Array(Math.min(noCount, 5)).fill("please").join(", ");
+      yesBtn.textContent = `Yes (${pleases}) 💛`;
+      answerStatus.textContent = "Please think about it one more time...";
+      notify("No");
+    });
+
+    yesBtn.addEventListener("click", () => {
+      answerStatus.textContent = "Thank you so much 💛 I promise I'll make it right.";
+      noBtn.style.display = "none";
+      yesBtn.textContent = "Thank You 💛";
+      notify("Yes");
+    });
+  </script>
+
+</body>
+</html>

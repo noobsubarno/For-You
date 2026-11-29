@@ -365,6 +365,29 @@
       color: var(--ink-soft);
     }
 
+    .wa-btn {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: 8px;
+      margin-top: 16px;
+      padding: 12px 26px;
+      border-radius: 999px;
+      background: #25d366;
+      color: #ffffff;
+      border: 2px solid var(--ink);
+      font-size: 0.98rem;
+      font-weight: 800;
+      text-decoration: none;
+      box-shadow: 0 4px 0 var(--ink);
+      transition: transform 0.1s, box-shadow 0.1s;
+    }
+
+    .wa-btn:active {
+      transform: translateY(3px);
+      box-shadow: 0 1px 0 var(--ink);
+    }
+
     .answer-status {
       margin-top: 16px;
       font-size: 0.96rem;
@@ -464,6 +487,10 @@
       </div>
 
       <div id="answerStatus" class="answer-status"></div>
+
+      <a id="waBtn" class="wa-btn" href="#" target="_blank" rel="noopener noreferrer">
+        💬 Text Me on WhatsApp
+      </a>
     </section>
 
   </main>
@@ -497,6 +524,11 @@
     const TOTAL_PHOTOS = 45;
     const SLIDE_INTERVAL_MS = 3500;
     const FORMSPREE_URL = ""; // Optional: paste your Formspree URL to receive her answer
+    const WHATSAPP_NUMBER = "8801763201392";
+    const WHATSAPP_MESSAGE = "Hey, I saw the scrapbook 💛";
+
+    const waBtn = document.getElementById("waBtn");
+    waBtn.href = `https://wa.me/${WHATSAPP_NUMBER}?text=${encodeURIComponent(WHATSAPP_MESSAGE)}`;
 
     const photos = Array.from(
       { length: TOTAL_PHOTOS },
@@ -598,14 +630,12 @@
         },
         events: {
           onStateChange: function (event) {
-            // Pause song when YouTube video plays
             if (event.data === YT.PlayerState.PLAYING) {
               if (!bgMusic.paused) {
                 bgMusic.pause();
                 updateMusicButton();
               }
             }
-            // Resume song when YouTube video pauses or ends
             if (
               event.data === YT.PlayerState.PAUSED ||
               event.data === YT.PlayerState.ENDED
